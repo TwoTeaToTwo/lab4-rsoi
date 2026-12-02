@@ -21,3 +21,12 @@ secretEnv:
   GATEWAY_RABBITMQ_PASSWORD:
     name: gateway
     key: rabbitmq-password
+
+ingress:
+  enabled: true
+  # Set className to the installed controller's IngressClass at deployment time.
+  className: ""
+  # Set host when a domain is available; empty accepts any Host header.
+  host: ""
+  path: /
+  pathType: Prefix

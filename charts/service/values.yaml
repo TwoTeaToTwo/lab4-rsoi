@@ -51,3 +51,19 @@ resources:
     memory: 256Mi
 
 terminationGracePeriodSeconds: 30
+
+# An Ingress Controller must be installed separately in the cluster.
+ingress:
+  enabled: false
+  # Empty uses the cluster's default IngressClass, if one is configured.
+  className: ""
+  annotations: {}
+  # Empty omits the host rule, allowing access by the controller's external IP.
+  host: ""
+  path: /
+  pathType: Prefix
+  # Reference an existing TLS Secret in the release namespace when using HTTPS.
+  tls: []
+  # - secretName: gateway-tls
+  #   hosts:
+  #     - flights.example.com
