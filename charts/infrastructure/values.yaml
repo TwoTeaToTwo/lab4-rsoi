@@ -1,0 +1,46 @@
+# Use one infrastructure release per namespace. Service names are postgres/rabbitmq.
+# Empty uses the default StorageClass; set explicitly for the cloud cluster.
+postgres:
+  image: postgres:13
+  existingSecret: postgres
+  passwordKey: postgres-password
+  persistence:
+    storageClass: ""
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+# These existing Secrets are shared by the initialization Job and applications.
+databases:
+  bonus:
+    existingSecret: bonus-service
+    passwordKey: database-password
+  flight:
+    existingSecret: flight-service
+    passwordKey: database-password
+  ticket:
+    existingSecret: ticket-service
+    passwordKey: database-password
+
+rabbitmq:
+  image: rabbitmq:4.2.9-management
+  existingSecret: gateway
+  usernameKey: rabbitmq-username
+  passwordKey: rabbitmq-password
+  # Keep the cookie stable across Pod recreation; store it in an existing Secret.
+  cookieKey: rabbitmq-erlang-cookie
+  persistence:
+    storageClass: ""
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi

@@ -1,0 +1,9 @@
+# Override storageClass with the StorageClass installed in the cloud cluster.
+postgres:
+  persistence:
+    size: 5Gi
+    storageClass: ""
+rabbitmq:
+  persistence:
+    size: 2Gi
+    storageClass: ""

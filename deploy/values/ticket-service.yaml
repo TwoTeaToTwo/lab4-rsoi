@@ -6,7 +6,9 @@ service:
 env:
   TICKET_HOST: "0.0.0.0"
   TICKET_PORT: "8070"
+# The image entrypoint builds the database URL and runs Alembic before HTTP startup.
+# Share this password with the infrastructure database initialization Job.
 secretEnv:
-  TICKET_DATABASE_URL:
+  TICKET_DB_PASSWORD:
     name: ticket-service
-    key: database-url
+    key: database-password

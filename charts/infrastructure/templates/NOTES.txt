@@ -1,0 +1,38 @@
+Infrastructure namespace: {{ .Release.Namespace }}
+PostgreSQL: postgres:5432, databases bonus / flight / ticket (separate owners).
+RabbitMQ: rabbitmq:5672, management UI is internal on port 15672.
+
+Install infrastructure BEFORE the four application releases:
+  helm upgrade --install infrastructure charts/infrastructure \
+    -n {{ .Release.Namespace }} --create-namespace \
+    -f deploy/values/infrastructure.yaml --wait --timeout 10m
+The post-install/post-upgrade postgres-init Job creates missing roles/databases.
+Helm waits for hook completion. On failure inspect:
+  kubectl logs job/postgres-init -n {{ .Release.Namespace }}
+SQL files are packaged copies of postgres/scripts/{bonus,flight,ticket}.sql.
+They do not change existing role passwords or recreate existing databases.
+
+Create these Secrets in the SAME namespace before installing this chart:
+  {{ .Values.postgres.existingSecret }}: {{ .Values.postgres.passwordKey }}
+{{ range $name, $database := .Values.databases }}  {{ $database.existingSecret }}: {{ $database.passwordKey }}
+{{ end }}  {{ .Values.rabbitmq.existingSecret }}: {{ .Values.rabbitmq.usernameKey }}, {{ .Values.rabbitmq.passwordKey }}, {{ .Values.rabbitmq.cookieKey }}
+Use a random, stable Erlang cookie. Do not commit credentials to values files.
+
+Application values use *_DB_PASSWORD from the same Secret as postgres-init.
+Their existing Docker entrypoints construct asyncpg URLs for postgres:5432,
+run alembic upgrade head, then launch HTTP. Deploy one replica using Recreate.
+If Secret names/keys change here, update application values accordingly.
+Changing initialization credentials in Secrets does NOT rotate passwords of
+existing PostgreSQL roles or RabbitMQ users. Rotate them in the running systems.
+
+StorageClass must support dynamic provisioning and ReadWriteOnce.
+Empty storageClass uses the cluster default; set it explicitly if necessary.
+Each StatefulSet has one retained PVC. Pod recreation reuses the same volume.
+helm uninstall leaves PVCs and data intact; delete PVCs explicitly after the lab
+only when the data is no longer needed, and check remaining cloud disks.
+Persistent volumes are not backups and these single instances are not HA.
+
+Inspect:
+  kubectl get statefulsets,pods,pvc,services -n {{ .Release.Namespace }}
+Management UI via a temporary local tunnel:
+  kubectl port-forward service/rabbitmq 15672:15672 -n {{ .Release.Namespace }}

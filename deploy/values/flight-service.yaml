@@ -6,7 +6,9 @@ service:
 env:
   FLIGHT_HOST: "0.0.0.0"
   FLIGHT_PORT: "8060"
+# The image entrypoint builds the database URL and runs Alembic before HTTP startup.
+# Share this password with the infrastructure database initialization Job.
 secretEnv:
-  FLIGHT_DATABASE_URL:
+  FLIGHT_DB_PASSWORD:
     name: flight-service
-    key: database-url
+    key: database-password

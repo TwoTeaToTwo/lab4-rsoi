@@ -1,0 +1,45 @@
+{{- range $component := list "postgres" "rabbitmq" }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $component }}
+  labels:
+    app.kubernetes.io/name: {{ $component }}
+    {{- include "infrastructure.labels" $ | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: {{ $component }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+  ports:
+    {{- if eq $component "postgres" }}
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+    {{- else }}
+    - name: amqp
+      port: 5672
+      targetPort: amqp
+    - name: management
+      port: 15672
+      targetPort: management
+    {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $component }}-headless
+  labels:
+    app.kubernetes.io/name: {{ $component }}
+    {{- include "infrastructure.labels" $ | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: {{ $component }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+  ports:
+    - name: {{ if eq $component "postgres" }}postgres{{ else }}amqp{{ end }}
+      port: {{ if eq $component "postgres" }}5432{{ else }}5672{{ end }}
+      targetPort: {{ if eq $component "postgres" }}postgres{{ else }}amqp{{ end }}
+{{- end }}

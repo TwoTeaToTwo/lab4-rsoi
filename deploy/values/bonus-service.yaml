@@ -6,7 +6,9 @@ service:
 env:
   BONUS_HOST: "0.0.0.0"
   BONUS_PORT: "8050"
+# The image entrypoint builds the database URL and runs Alembic before HTTP startup.
+# Share this password with the infrastructure database initialization Job.
 secretEnv:
-  BONUS_DATABASE_URL:
+  BONUS_DB_PASSWORD:
     name: bonus-service
-    key: database-url
+    key: database-password
