@@ -1,0 +1,12 @@
+nameOverride: ticket-service
+fullnameOverride: ticket-service
+containerPort: 8070
+service:
+  port: 8070
+env:
+  TICKET_HOST: "0.0.0.0"
+  TICKET_PORT: "8070"
+secretEnv:
+  TICKET_DATABASE_URL:
+    name: ticket-service
+    key: database-url

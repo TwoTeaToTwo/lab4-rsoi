@@ -1,0 +1,53 @@
+# Supply a service-specific file from deploy/values/ and the published image.
+nameOverride: ""
+fullnameOverride: ""
+replicaCount: 1
+
+image:
+  repository: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Recreate prevents overlapping old/new instances during startup migrations.
+strategy:
+  type: Recreate
+
+containerPort: 8080
+service:
+  port: 8080
+
+# Non-sensitive environment variables become a ConfigMap.
+env: {}
+# Environment variable -> reference to a Secret in the release namespace.
+secretEnv: {}
+# Example:
+#   BONUS_DATABASE_URL:
+#     name: bonus-service
+#     key: database-url
+
+probes:
+  path: /manage/health
+  startup:
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 60
+  readiness:
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+  liveness:
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# Initial estimates; adjust after measuring cloud workloads.
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+terminationGracePeriodSeconds: 30

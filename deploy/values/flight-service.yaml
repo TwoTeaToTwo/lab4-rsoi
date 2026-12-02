@@ -1,0 +1,12 @@
+nameOverride: flight-service
+fullnameOverride: flight-service
+containerPort: 8060
+service:
+  port: 8060
+env:
+  FLIGHT_HOST: "0.0.0.0"
+  FLIGHT_PORT: "8060"
+secretEnv:
+  FLIGHT_DATABASE_URL:
+    name: flight-service
+    key: database-url

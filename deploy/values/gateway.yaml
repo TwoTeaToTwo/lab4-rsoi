@@ -1,0 +1,23 @@
+nameOverride: gateway
+fullnameOverride: gateway
+containerPort: 8080
+service:
+  port: 8080
+env:
+  GATEWAY_HOST: "0.0.0.0"
+  GATEWAY_PORT: "8080"
+  GATEWAY_FLIGHT_URL: "http://flight-service:8060"
+  GATEWAY_TICKET_URL: "http://ticket-service:8070"
+  GATEWAY_BONUS_URL: "http://bonus-service:8050"
+  GATEWAY_CIRCUIT_BREAKER_N: "3"
+  GATEWAY_CIRCUIT_BREAKER_RECOVERY_TIMEOUT: "5"
+  GATEWAY_RABBITMQ_HOST: "rabbitmq"
+  GATEWAY_RABBITMQ_PORT: "5672"
+  GATEWAY_REFUND_RETRY_INTERVAL: "10"
+secretEnv:
+  GATEWAY_RABBITMQ_USERNAME:
+    name: gateway
+    key: rabbitmq-username
+  GATEWAY_RABBITMQ_PASSWORD:
+    name: gateway
+    key: rabbitmq-password

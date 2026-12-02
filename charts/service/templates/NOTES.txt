@@ -1,0 +1,12 @@
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Internal HTTP address: http://{{ include "service.fullname" . }}:{{ .Values.service.port }}
+
+Create all referenced Secrets in this namespace before starting the application.
+PostgreSQL and RabbitMQ are deployed separately. Database services run their
+existing Alembic startup migrations; this chart preserves the image entrypoint.
+Use one replica with Recreate until concurrent migrations are handled separately.
+External access to Gateway will be configured through Ingress separately.
+
+Inspect the rollout:
+  kubectl rollout status deployment/{{ include "service.fullname" . }} -n {{ .Release.Namespace }}

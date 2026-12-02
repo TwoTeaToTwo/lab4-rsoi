@@ -1,0 +1,12 @@
+nameOverride: bonus-service
+fullnameOverride: bonus-service
+containerPort: 8050
+service:
+  port: 8050
+env:
+  BONUS_HOST: "0.0.0.0"
+  BONUS_PORT: "8050"
+secretEnv:
+  BONUS_DATABASE_URL:
+    name: bonus-service
+    key: database-url
