@@ -1,0 +1,95 @@
+# Apply once using your administrator kubeconfig, before enabling CI deployment.
+# If K8S_NAMESPACE changes, replace flight-booking throughout this file.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flight-booking
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: github-actions
+  namespace: flight-booking
+automountServiceAccountToken: false
+---
+# Kubernetes fills data.token; no credential is stored in this repository.
+# This manually provisioned token remains valid until revoked/deleted.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: github-actions-token
+  namespace: flight-booking
+  annotations:
+    kubernetes.io/service-account.name: github-actions
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: github-actions-deployer
+  namespace: flight-booking
+rules:
+  - apiGroups: [""]
+    resources: [secrets, configmaps, services, persistentvolumeclaims, pods]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [""]
+    resources: [pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, deployments/scale, statefulsets, replicasets]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [get, list, watch, create, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: github-actions-deployer
+  namespace: flight-booking
+subjects:
+  - kind: ServiceAccount
+    name: github-actions
+    namespace: flight-booking
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: github-actions-deployer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: flight-booking-ci-discovery
+rules:
+  - apiGroups: [storage.k8s.io]
+    resources: [storageclasses]
+    verbs: [get, list]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingressclasses]
+    verbs: [get, list]
+  - apiGroups: [""]
+    resources: [namespaces]
+    resourceNames: [default, flight-booking]
+    verbs: [get]
+  # The workflow server-side-applies the namespace created above; it cannot
+  # create/delete arbitrary namespaces or administer other applications.
+  - apiGroups: [""]
+    resources: [namespaces]
+    resourceNames: [flight-booking]
+    verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: flight-booking-ci-discovery
+subjects:
+  - kind: ServiceAccount
+    name: github-actions
+    namespace: flight-booking
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: flight-booking-ci-discovery
