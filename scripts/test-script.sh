@@ -7,6 +7,7 @@ namespace=${3:-${NAMESPACE:-flight-booking}}
 timeout=${K8S_WAIT_TIMEOUT:-180s}
 scaled_down=false
 start=$(date +%s)
+script_dir=$(dirname "${BASH_SOURCE[0]}")
 
 finish() {
   local status=$?
@@ -61,6 +62,9 @@ step() {
     kubectl scale deployment "$deployment" -n "$namespace" --replicas=1
     kubectl rollout status deployment/"$deployment" -n "$namespace" --timeout="$timeout"
     scaled_down=false
+    # Pod readiness does not guarantee EndpointSlice/kube-proxy propagation or
+    # that Gateway has completed its Circuit Breaker recovery probe.
+    python3 "$script_dir/wait-for-bonus.py" "$variant/postman/environment.json"
   fi
   run_folder "step$number"
   echo "=== Step $number completed ==="
