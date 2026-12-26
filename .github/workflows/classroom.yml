@@ -212,10 +212,18 @@ jobs:
         run: ./scripts/test-script.sh "$VARIANT" "$DEPLOYMENT_NAME" "$NAMESPACE"
 
       # Legacy Classroom action is optional; the direct Newman step above is required.
+      - name: Prepare private Classroom test settings
+        if: steps.mode.outputs.deploy == 'true' && vars.CLASSROOM_AUTOGRADING_ENABLED == 'true' && github.event_name == 'push'
+        run: python3 scripts/classroom-env.py prepare
+
       - name: Classroom autograding
         if: steps.mode.outputs.deploy == 'true' && vars.CLASSROOM_AUTOGRADING_ENABLED == 'true' && github.event_name == 'push'
         uses: education/autograding@v1
         continue-on-error: true
+
+      - name: Remove private Classroom test settings
+        if: always() && steps.mode.outputs.deploy == 'true' && vars.CLASSROOM_AUTOGRADING_ENABLED == 'true' && github.event_name == 'push'
+        run: python3 scripts/classroom-env.py cleanup
 
       - name: Restore Bonus availability
         if: always() && steps.deploy.outcome == 'success'

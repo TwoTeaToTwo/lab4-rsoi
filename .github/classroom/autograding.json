@@ -3,7 +3,7 @@
     {
       "name": "Run Test Script",
       "setup": "",
-      "run": "./scripts/test-script.sh v1 bonus-service \"${NAMESPACE:-flight-booking}\"",
+      "run": "python3 scripts/classroom-env.py run",
       "input": "",
       "output": "",
       "comparison": "included",
