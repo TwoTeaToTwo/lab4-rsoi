@@ -6,7 +6,6 @@ import os
 import subprocess
 from pathlib import Path
 
-
 VARIABLES = (
     "BASE_URL",
     "KUBECONFIG",
