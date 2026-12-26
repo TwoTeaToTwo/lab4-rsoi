@@ -25,11 +25,39 @@ spec:
       terminationGracePeriodSeconds: 120
       securityContext:
         fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
         runAsUser: 999
         runAsGroup: 999
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
+      # fsGroup/CSI volume preparation can add group permissions on remount.
+      # Erlang rejects a group-readable cookie. Repair it after volume setup,
+      # before starting RabbitMQ; preserve the cookie contents and broker data.
+      initContainers:
+        - name: cookie-permissions
+          image: {{ .Values.rabbitmq.image | quote }}
+          imagePullPolicy: IfNotPresent
+          command: [sh, -ec]
+          args:
+            - |
+              if [ -f /var/lib/rabbitmq/.erlang.cookie ]; then
+                chmod 600 /var/lib/rabbitmq/.erlang.cookie
+              fi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/rabbitmq
       containers:
         - name: rabbitmq
           image: {{ .Values.rabbitmq.image | quote }}
